@@ -93,6 +93,13 @@ The shape is not designed. It is only what survived. `src/genesis.c` grows the w
 
 The ladybird, her legs and her wings would be what survives such a process, not something designed.
 
+## 12. Pull and null as pre-foundations
+
+- In reality, pull and null are themselves outcomes. Below them there is only fluctuation and feedback.
+- Over indescribably many steps, that produces something whose outcomes lean toward more consciousness (pull) or less (null).
+- Nothing can compute that whole climb. For computable intelligence, the model takes pull and null as given: pre-foundations.
+- Searching all possible simulations for a wanted outcome, such as a flower, is what conventional methods would need. There is no capacity in the universe for it. The model does not search. It runs the rules and observes what survives.
+
 ## Open questions
 
 - How a node knows a route, such as climb, tip, fly. Innate, or formed from relief.

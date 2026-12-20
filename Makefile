@@ -2,7 +2,7 @@ CC     ?= cc
 CFLAGS ?= -O2 -Wall -Wextra -std=gnu11
 LDLIBS  = -lm
 
-all: ladybird genesis
+all: ladybird genesis life
 
 ladybird: src/model.c
 	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
@@ -10,10 +10,13 @@ ladybird: src/model.c
 genesis: src/genesis.c
 	$(CC) $(CFLAGS) -o $@ $<
 
+life: src/life.c
+	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
+
 run: ladybird
 	./ladybird
 
 clean:
-	rm -f ladybird genesis
+	rm -f ladybird genesis life
 
 .PHONY: all run clean
