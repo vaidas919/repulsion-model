@@ -13,10 +13,16 @@ genesis: src/genesis.c
 life: src/life.c
 	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
 
+test_unit: tests/test_unit.c src/unit.c src/unit.h
+	$(CC) $(CFLAGS) -o $@ tests/test_unit.c src/unit.c $(LDLIBS)
+
+test: test_unit
+	./test_unit
+
 run: ladybird
 	./ladybird
 
 clean:
-	rm -f ladybird genesis life
+	rm -f ladybird genesis life test_unit
 
-.PHONY: all run clean
+.PHONY: all run test clean
