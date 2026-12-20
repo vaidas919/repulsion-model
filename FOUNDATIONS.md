@@ -79,6 +79,20 @@ The ladybird needs no training. She only needs to find the set of outcomes that 
 
 Related work: viability theory (Jean-Pierre Aubin) studies the set of states a system can stay inside forever. It computes that set from outside. Here the being finds it from inside.
 
+## 11. Genesis
+
+In reality, intelligence is living a run. But it has to start somewhere.
+
+- It starts like a single line on an oscilloscope: one node, one value.
+- Its outcome is fed back into itself. This is the Mandelbrot rule, z -> z² + c.
+- Outcome1 produces outcomes^n. Each survivor produces new nodes around it.
+- A node whose pressure escapes to infinity dies. A bounded one survives and grows.
+- When a generation adds no survivors, the set is stable.
+
+The shape is not designed. It is only what survived. `src/genesis.c` grows the whole Mandelbrot set this way from one seed at c = 0. It reaches all of it because the set is connected.
+
+The ladybird, her legs and her wings would be what survives such a process, not something designed.
+
 ## Open questions
 
 - How a node knows a route, such as climb, tip, fly. Innate, or formed from relief.
