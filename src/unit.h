@@ -46,6 +46,9 @@ void   unit_feel(Unit *u, const Chem *c, double contact, double inflow, double d
 /* The deliberation. `mobile` says whether leaving is possible. */
 Act    unit_decide(const Unit *u, const Chem *c, int mobile);
 
+/* Spend pressure on an action, such as growing. Raises pressure directly. */
+void   unit_spend(Unit *u, double amount);
+
 /* Take only what relieves: never more than the pressure above null. */
 double unit_take_limit(const Unit *u, const Chem *c);
 

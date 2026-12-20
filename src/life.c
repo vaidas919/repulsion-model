@@ -1,46 +1,48 @@
 /*
- * Life: pull-null nodes in an open world.
+ * Life, built from the unit alone.
  *
- * The model knows nothing about plants, roots or leaves. A node is only a
- * place with two pressures, one for each thing the world can relieve:
+ * A node is a set of two units, one for each thing the world can relieve:
+ * water (in soil) and light (in air). Nothing in here knows about plants.
  *
- *   a: lack of water  (relieved only in soil cells that hold water)
- *   b: lack of light  (relieved only in air cells the sun reaches)
+ * The node adds no rules of its own. It only composes its units:
+ *   - if any unit dies, the node dies
+ *   - the node may grow only when every unit says pull
+ *     (at null, and nothing flowing in from touching nodes)
+ *   - each unit takes only what relieves it
  *
- * Both pressures grow exponentially. A node can only:
- *   - stay and take relief where it is (draining the soil: outcome on others)
- *   - hand pressure to touching nodes (handover)
- *   - spawn into an empty neighbour when near null (costs it pressure)
- *   - die when a pressure escapes
+ * Touching nodes hand pressure to each other. Pressure flowing in is what
+ * a unit reads as "neighbours suffering", and it holds back.
  *
- * Shading is an outcome on others: a node above takes light from those below.
  * The world (sun, rain) is outside the model. By default a simple day/night
  * driver feeds it; with -i, lines "sun => 0.4" or "rain => 1" on stdin do.
  *
- * We do not look for a flower. We look for any structure that keeps itself
- * inside the bounded set by its own actions.
+ * Previous version (hand-written rules, collapsed every run) is in git history.
  */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <sys/select.h>
 #include <unistd.h>
+#include "unit.h"
 
 #define W 80
 #define H 36
-#define SOIL 14              /* bottom rows are soil */
-#define GROUND (H - SOIL)    /* first soil row */
-#define BASE 0.05
-#define DEATH 5.0
+#define SOIL 14
+#define GROUND (H - SOIL)
+#define NU 2                     /* units per node: 0 water, 1 light */
 
-typedef struct { int alive; double a, b; } Node;
+typedef struct { int alive; Unit u[NU]; } Node;
+
+/* constants from chemistry: given, not fitted */
+static const Chem CHEM = { 0.08, 0.05, 5.0 };
 
 static Node   node[H][W];
 static double water[H][W];
-static double sun = 1.0, day_len = 240;   /* steps per day */
+static double sun = 1.0, day_len = 240;
 static int    ext_input = 0, quiet = 0;
-static long   steps = 6000;
+static long   steps = 20000;
+
+static const int DX[4] = {1, -1, 0, 0}, DY[4] = {0, 0, 1, -1};
 
 static double rnd(void) { return (double)rand() / RAND_MAX; }
 
@@ -70,106 +72,108 @@ static double light_now(long t) {
     return l > 0 ? l * sun : 0;
 }
 
-/* ---- the model: one rule set for every node ---- */
-
-static void step(long t, double dt) {
-    double L = light_now(t);
-
-    /* soil slowly regains water and water seeps down; rain when no outside input */
+static void world_step(void) {
     for (int y = H - 1; y >= GROUND; y--)
         for (int x = 0; x < W; x++) {
-            water[y][x] = fmin(1.0, water[y][x] + 0.003 * dt * 10);
+            water[y][x] = fmin(1.0, water[y][x] + 0.003);
             if (y > GROUND && water[y - 1][x] > water[y][x]) {
                 double s = (water[y - 1][x] - water[y][x]) * 0.05;
                 water[y - 1][x] -= s; water[y][x] += s;
             }
         }
     if (!ext_input && rnd() < 0.004) rain(1.0);
+}
 
-    /* light falls from above; every node takes some, shading those below */
-    static double light[H][W];
+/* ---- the model: nodes composed of units ---- */
+
+static void step(long t, double dt) {
+    static double light[H][W], inflow[H][W][NU];
+    double L = light_now(t);
+
+    /* light falls from above; each node takes some, shading those below */
     for (int x = 0; x < W; x++) {
         double l = L;
         for (int y = 0; y < H; y++) {
-            if (y >= GROUND) { light[y][x] = 0; continue; }
-            light[y][x] = l;
-            if (node[y][x].alive) l *= 0.35;
+            light[y][x] = y >= GROUND ? 0 : l;
+            if (y < GROUND && node[y][x].alive) l *= 0.35;
         }
     }
 
-    /* pressures grow, relief is taken where it exists */
+    /* handover: pressure flows between touching nodes, toward less */
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            for (int k = 0; k < NU; k++) inflow[y][x][k] = 0;
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+            if (!node[y][x].alive) continue;
+            for (int d = 0; d < 4; d += 2) {           /* right and down, each pair once */
+                int nx = x + (d == 0), ny = y + (d == 2);
+                if (nx >= W || ny >= H || !node[ny][nx].alive) continue;
+                for (int k = 0; k < NU; k++) {
+                    double f = (node[y][x].u[k].p - node[ny][nx].u[k].p) * 0.25 * dt * 10;
+                    inflow[y][x][k] -= f; inflow[ny][nx][k] += f;
+                }
+            }
+        }
+
+    /* each unit feels: its own growth, relief taken here, pressure flowing in */
     for (int y = 0; y < H; y++)
         for (int x = 0; x < W; x++) {
             Node *n = &node[y][x];
             if (!n->alive) continue;
-            n->a = fmax(BASE, n->a) * exp(0.08 * dt);
-            n->b = fmax(BASE, n->b) * exp(0.08 * dt);
-            if (y >= GROUND && water[y][x] > 0 && n->a > BASE) {
-                /* take only what relieves the pressure: no hoarding */
-                double u = fmin(fmin(water[y][x], 0.06 * dt * 10), (n->a - BASE) / 2.0);
-                water[y][x] -= u;
-                n->a = fmax(BASE, n->a - u * 2.0);
+            double cw = 0, cl = 0;
+            if (y >= GROUND) {
+                double take = fmin(fmin(water[y][x], 0.06 * dt * 10), unit_take_limit(&n->u[0], &CHEM) / 2.0);
+                water[y][x] -= take;
+                cw = -take * 2.0;
             }
             if (light[y][x] > 0)
-                n->b = fmax(BASE, n->b - light[y][x] * 0.12 * dt * 10);
+                cl = -fmin(light[y][x] * 0.12 * dt * 10, unit_take_limit(&n->u[1], &CHEM));
+            unit_feel(&n->u[0], &CHEM, cw, inflow[y][x][0], dt);
+            unit_feel(&n->u[1], &CHEM, cl, inflow[y][x][1], dt);
         }
 
-    /* handover: pressure flows to touching nodes with less of it */
-    static const int DX[4] = {1, -1, 0, 0}, DY[4] = {0, 0, 1, -1};
+    /* the node composes its units' deliberations */
     for (int y = 0; y < H; y++)
         for (int x = 0; x < W; x++) {
             Node *n = &node[y][x];
             if (!n->alive) continue;
-            for (int k = 0; k < 2; k++) {          /* right and left/down pairs once */
-                int nx = x + DX[k * 2], ny = y + DY[k * 2];
-                if (k == 1) { nx = x; ny = y + 1; }
-                if (nx >= W || ny >= H || !node[ny][nx].alive) continue;
-                Node *m = &node[ny][nx];
-                double fa = (n->a - m->a) * 0.25, fb = (n->b - m->b) * 0.25;
-                n->a -= fa; m->a += fa; n->b -= fb; m->b += fb;
+            int pull = 1, dead = 0;
+            for (int k = 0; k < NU; k++) {
+                Act a = unit_decide(&n->u[k], &CHEM, 0);   /* nodes cannot move */
+                if (a == U_DEAD) dead = 1;
+                if (a != U_PULL) pull = 0;
             }
-        }
-
-    /* spawn near null, die on escape */
-    for (int y = 0; y < H; y++)
-        for (int x = 0; x < W; x++) {
-            Node *n = &node[y][x];
-            if (!n->alive) continue;
-            if (n->a > DEATH || n->b > DEATH) {
+            if (dead) {
                 n->alive = 0;
                 if (y >= GROUND) water[y][x] = fmin(1.0, water[y][x] + 0.3);
                 continue;
             }
-            /* intelligent action: spawn only if the touching nodes are near null
-               too, since a new node raises their pressure (outcome on others) */
-            double around = 0; int cnt = 0;
-            for (int k = 0; k < 4; k++) {
-                int ax = x + DX[k], ay = y + DY[k];
-                if (ax < 0 || ay < 0 || ax >= W || ay >= H || !node[ay][ax].alive) continue;
-                around += node[ay][ax].a + node[ay][ax].b; cnt++;
-            }
-            if (cnt) around /= cnt;
-            if (n->a + n->b < 0.5 && around < 0.5 && rnd() < 0.04 * dt * 10) {
-                int k = rand() % 4, nx = x + DX[k], ny = y + DY[k];
+            if (pull && rnd() < 0.4 * dt) {
+                int d = rand() % 4, nx = x + DX[d], ny = y + DY[d];
                 if (nx < 0 || ny < 0 || nx >= W || ny >= H || node[ny][nx].alive) continue;
-                node[ny][nx] = (Node){1, n->a, n->b};
-                n->a += 0.15; n->b += 0.15;          /* growing costs pressure */
+                Node *m = &node[ny][nx];
+                m->alive = 1;
+                for (int k = 0; k < NU; k++) {
+                    unit_init(&m->u[k], &CHEM, n->u[k].p);
+                    unit_spend(&n->u[k], 0.15);              /* growing costs pressure */
+                }
             }
         }
 }
 
 /* ---- observation: we read the outcome, the model never does ---- */
 
-static void stats(int *count, int *top, int *bottom, double *pa, double *pb) {
-    *count = 0; *top = H; *bottom = -1; *pa = *pb = 0;
+static void stats(int *count, int *top, int *bottom, double *pw, double *pl) {
+    *count = 0; *top = H; *bottom = -1; *pw = *pl = 0;
     for (int y = 0; y < H; y++)
         for (int x = 0; x < W; x++)
             if (node[y][x].alive) {
-                (*count)++; *pa += node[y][x].a; *pb += node[y][x].b;
+                (*count)++; *pw += node[y][x].u[0].p; *pl += node[y][x].u[1].p;
                 if (y < *top) *top = y;
                 if (y > *bottom) *bottom = y;
             }
-    if (*count) { *pa /= *count; *pb /= *count; }
+    if (*count) { *pw /= *count; *pl /= *count; }
 }
 
 static void render(long t) {
@@ -205,25 +209,30 @@ int main(int argc, char **argv) {
     for (int y = GROUND; y < H; y++)
         for (int x = 0; x < W; x++) water[y][x] = 0.4 + 0.6 * rnd();
 
-    /* one seed node at the surface */
-    node[GROUND][W / 2] = (Node){1, 0.2, 0.2};
+    /* one seed node at the surface, starting at null */
+    Node *s = &node[GROUND][W / 2];
+    s->alive = 1;
+    for (int k = 0; k < NU; k++) unit_init(&s->u[k], &CHEM, CHEM.base);
 
-    long born_dead_at = -1;
+    long died_at = -1;
+    int peak = 0;
     for (long t = 0; t < steps; t++) {
         if (ext_input) read_input();
+        world_step();
         step(t, 0.1);
-        int n, top, bot; double pa, pb;
-        stats(&n, &top, &bot, &pa, &pb);
-        if (!quiet && t % 200 == 0)
+        int n, top, bot; double pw, pl;
+        stats(&n, &top, &bot, &pw, &pl);
+        if (n > peak) peak = n;
+        if (!quiet && t % 1000 == 0)
             printf("t %5ld  nodes %4d  height %2d  depth %2d  water-p %.2f  light-p %.2f\n",
-                   t, n, n ? GROUND - top : 0, n ? bot - GROUND + 1 : 0, pa, pb);
+                   t, n, n ? GROUND - top : 0, n ? bot - GROUND + 1 : 0, pw, pl);
         if (every && t % every == 0) render(t);
-        if (n == 0) { born_dead_at = t; break; }
+        if (n == 0) { died_at = t; break; }
     }
-    int n, top, bot; double pa, pb;
-    stats(&n, &top, &bot, &pa, &pb);
-    if (born_dead_at >= 0) printf("\nall nodes died at t %ld\n", born_dead_at);
-    else printf("\nstill alive after %ld steps: %d nodes\n", steps, n);
+    int n, top, bot; double pw, pl;
+    stats(&n, &top, &bot, &pw, &pl);
+    if (died_at >= 0) printf("\nall nodes died at t %ld (peak %d nodes)\n", died_at, peak);
+    else printf("\nstill alive after %ld steps: %d nodes (peak %d)\n", steps, n, peak);
     render(steps);
     return 0;
 }

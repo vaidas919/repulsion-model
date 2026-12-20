@@ -36,6 +36,10 @@ Act unit_decide(const Unit *u, const Chem *c, int mobile) {
     return U_PULL;
 }
 
+void unit_spend(Unit *u, double amount) {
+    if (u->alive) u->p += amount;
+}
+
 double unit_take_limit(const Unit *u, const Chem *c) {
     double room = u->p - c->base;
     return room > 0 ? room : 0;

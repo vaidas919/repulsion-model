@@ -30,7 +30,27 @@ A ladybird climbs a blade of grass with segments at different inclines.
 - At the flower she eats. Food is the end of suffering.
 - With nothing to relieve, pull is free. Then a new blade starts.
 
-## Run it
+## Programs
+
+| Program | What it is |
+|---|---|
+| `src/unit.c` | The smallest pull-null deliberation. Pressure and its change only. |
+| `tests/test_unit.c` | Checks for the unit, named with human markers like "bad thing here". |
+| `src/life.c` | Nodes built from the unit alone, in an open world of soil, water and sun. |
+| `src/genesis.c` | One seed, fed back into itself. What stays bounded survives. |
+| `src/model.c` | The first ladybird, with hand-written rules. |
+| `web/index.html` | The ladybird in the browser. |
+
+The premises are in [FOUNDATIONS.md](FOUNDATIONS.md).
+
+```sh
+make            # build everything
+make test       # run the unit checks
+./life -r 2000  # a colony from one seed, drawn every 2000 steps
+./genesis -a    # watch the set grow from one seed
+```
+
+## Run the ladybird
 
 C version, in the terminal:
 

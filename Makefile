@@ -10,8 +10,8 @@ ladybird: src/model.c
 genesis: src/genesis.c
 	$(CC) $(CFLAGS) -o $@ $<
 
-life: src/life.c
-	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
+life: src/life.c src/unit.c src/unit.h
+	$(CC) $(CFLAGS) -o $@ src/life.c src/unit.c $(LDLIBS)
 
 test_unit: tests/test_unit.c src/unit.c src/unit.h
 	$(CC) $(CFLAGS) -o $@ tests/test_unit.c src/unit.c $(LDLIBS)
