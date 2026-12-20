@@ -67,6 +67,18 @@ The model produces intelligent action, not intelligence. The compute is nowhere 
 
 The test is reality: does the action make sense when the world pushes on it, and what does one action cost to produce?
 
+## 10. The set she must stay inside
+
+The ladybird needs no training. She only needs to find the set of outcomes that her actions can satisfy.
+
+- The Mandelbrot set is the points that stay bounded under iteration. The rest escape to infinity.
+- Her pressures grow exponentially, so most sequences of action escape: legs to infinity, hunger to infinity.
+- Her set is the sequences where every pressure stays bounded and keeps returning to null.
+- Living is staying inside that set.
+- She finds its edge from inside, by acting and reading what flows back. A pressure that starts escaping marks the boundary.
+
+Related work: viability theory (Jean-Pierre Aubin) studies the set of states a system can stay inside forever. It computes that set from outside. Here the being finds it from inside.
+
 ## Open questions
 
 - How a node knows a route, such as climb, tip, fly. Innate, or formed from relief.
