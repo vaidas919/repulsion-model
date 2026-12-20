@@ -89,7 +89,7 @@ In reality, intelligence is living a run. But it has to start somewhere.
 - A node whose pressure escapes to infinity dies. A bounded one survives and grows.
 - When a generation adds no survivors, the set is stable.
 
-The shape is not designed. It is only what survived. `src/genesis.c` grows the whole Mandelbrot set this way from one seed at c = 0. It reaches all of it because the set is connected.
+The shape is not designed. It is only what survived. The genesis program in [repulsion-lab](https://github.com/vaidas919/repulsion-lab) grows the whole Mandelbrot set this way from one seed at c = 0. It reaches all of it because the set is connected.
 
 The ladybird, her legs and her wings would be what survives such a process, not something designed.
 

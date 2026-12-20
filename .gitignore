@@ -1,6 +1,3 @@
-ladybird
+test_unit
 *.o
 .DS_Store
-genesis
-life
-test_unit
