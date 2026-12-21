@@ -35,6 +35,18 @@ Premise 8 judges intelligent action by its outcomes on others. The fractal says 
 
 The same action can be intelligent at one level and harmful at the level above. No outside judge is needed: the higher node feels the sum.
 
+## A world works or it doesn't
+
+The whole world is one point, tested the way the Mandelbrot set tests a point.
+
+- Set up a world: so many robots, one light, a field of grass.
+- Run the flux with the same rule as everywhere else.
+- Ask one question: does every pressure in it stay bounded forever?
+
+If it does, that world is inside the set and works. If any pressure escapes to infinity, the world is outside. There is no partial credit: a world where some agents are fine and others run away does not work.
+
+Each world is one complete run of the same engine, as each point c is one run of z -> z² + c. Mapping many worlds draws the boundary of the set of worlds that work. That is how intelligence works: not one agent succeeding, but a whole world staying bounded.
+
 ## Testable predictions
 
 Several robots around one light:
