@@ -45,9 +45,14 @@ int main(void) {
     if (!ok) fails++;
     printf("%s  %-44s %.3f\n", ok ? "ok  " : "FAIL", "takes only what relieves (no hoarding)", lim);
 
-    /* neighbours suffering: pressure flows back in from touching units */
+    /* one string: a neighbour's or owner's suffering flowing in is felt as rising */
     u = fresh(CHEM.base); unit_feel(&u, &CHEM, 0, 0.004, 0.1);
-    check("at rest, neighbours suffering", unit_decide(&u, &CHEM, 1), U_REST);
+    check("neighbours suffering, can move", unit_decide(&u, &CHEM, 1), U_LEAVE);
+    check("neighbours suffering, cannot move", unit_decide(&u, &CHEM, 0), U_CLOSE);
+
+    /* one string: relief flowing in from others counts like relief here */
+    u = fresh(1.0); unit_feel(&u, &CHEM, 0, -0.2, 0.1);
+    check("relief flowing in from others", unit_decide(&u, &CHEM, 1), U_TAKE);
 
     /* nothing needed: pressure at null, nothing flowing in */
     u = fresh(CHEM.base); unit_feel(&u, &CHEM, 0, 0, 0.1);

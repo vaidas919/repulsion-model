@@ -17,8 +17,9 @@ void unit_feel(Unit *u, const Chem *c, double contact, double inflow, double dt)
     u->p = fmax(c->base, u->p) * exp(c->growth * dt);
     /* what contact here and touching units do to it */
     u->p = fmax(c->base, u->p + contact + inflow);
-    /* feedback the unit can read: only the change caused by being here */
-    u->rate = dt > 0 ? contact / dt : 0;
+    /* feedback the unit can read: every movement of the one string, what happens
+       here and what flows in from touching units, its parent included (premise 15) */
+    u->rate = dt > 0 ? (contact + inflow) / dt : 0;
     u->inflow = inflow;
     if (u->p > c->escape) u->alive = 0;
 }

@@ -113,6 +113,14 @@ The ladybird, her legs and her wings would be what survives such a process, not 
 - Even the pull toward less null comes from suffering.
 - Movement lasts until the problem is solved. Then it stops.
 
+## 15. One string
+
+- The concept is one string, folding onto itself. Every movement anywhere affects all of it.
+- A unit feels both what happens where it is and what flows in from the nodes it touches, its parent included. There is no separate kind of feedback for others.
+- An owner is not outside. It is a part of the set, the part that holds the problem, as "she" holds the ladybird's route.
+- The creature and its environment are one set. Ground, light and grass are parts under the same rules.
+- The string either comes to equilibrium with itself, or keeps making a mess on the screen.
+
 ## Open questions
 
 - How a node knows a route, such as climb, tip, fly. Innate, or formed from relief.

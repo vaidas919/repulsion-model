@@ -22,7 +22,9 @@ typedef struct {
 
 typedef struct {
     double p;        /* pressure */
-    double rate;     /* change from contact here, per unit of time (feedback) */
+    double rate;     /* feedback: change from contact here and from pressure flowing in,
+                        per unit of time (premise 15: one string). Own growth is left out:
+                        it is always there and carries no news. */
     double inflow;   /* pressure that flowed in from touching units */
     int    alive;
 } Unit;
