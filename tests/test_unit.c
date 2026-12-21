@@ -53,6 +53,25 @@ int main(void) {
     u = fresh(CHEM.base); unit_feel(&u, &CHEM, 0, 0, 0.1);
     check("nothing needed", unit_decide(&u, &CHEM, 1), U_PULL);
 
+    /* null is never null: near null and still taking, pull may act alongside */
+    u = fresh(CHEM.base * 1.2); unit_feel(&u, &CHEM, -0.0005, 0, 0.1);
+    check("near null and still taking: null's action", unit_decide(&u, &CHEM, 1), U_TAKE);
+    ok = unit_pull(&u, &CHEM) == 1;
+    if (!ok) fails++;
+    printf("%s  %-44s %s\n", ok ? "ok  " : "FAIL", "near null and still taking: pull may act", ok ? "yes" : "no");
+
+    /* null's tension drives: under pressure, pull stays out */
+    u = fresh(1.0); unit_feel(&u, &CHEM, -0.3, 0, 0.1);
+    ok = unit_pull(&u, &CHEM) == 0;
+    if (!ok) fails++;
+    printf("%s  %-44s %s\n", ok ? "ok  " : "FAIL", "under pressure: no pull", ok ? "none" : "pull");
+
+    /* neighbours suffering: pull holds back even near null */
+    u = fresh(CHEM.base); unit_feel(&u, &CHEM, 0, 0.004, 0.1);
+    ok = unit_pull(&u, &CHEM) == 0;
+    if (!ok) fails++;
+    printf("%s  %-44s %s\n", ok ? "ok  " : "FAIL", "near null, neighbours suffering: no pull", ok ? "none" : "pull");
+
     /* pressure present, nothing here changes it */
     u = fresh(1.0); unit_feel(&u, &CHEM, 0, 0, 0.1);
     check("hungry, nothing here", unit_decide(&u, &CHEM, 1), U_STAY);

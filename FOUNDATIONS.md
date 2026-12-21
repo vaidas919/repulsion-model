@@ -100,6 +100,19 @@ The ladybird, her legs and her wings would be what survives such a process, not 
 - Nothing can compute that whole climb. For computable intelligence, the model takes pull and null as given: pre-foundations.
 - Searching all possible simulations for a wanted outcome, such as a flower, is what conventional methods would need. There is no capacity in the universe for it. The model does not search. It runs the rules and observes what survives.
 
+## 13. Null is never null
+
+- At no point is a being exactly at null: not a continent, not a flower, not a ladybird. It is always in flux.
+- Pull and null act together in that flux, but they stay distinct.
+- Null's tension is the driving force. It decides what a unit does: leave, close or take.
+- Pull does not wait for a null that never comes. It may act alongside while null's tension is low and nothing flows in from neighbours, even while the unit is still taking relief.
+
+## 14. Movement ends a problem
+
+- The premise of all movement is the need to end some problem.
+- Even the pull toward less null comes from suffering.
+- Movement lasts until the problem is solved. Then it stops.
+
 ## Open questions
 
 - How a node knows a route, such as climb, tip, fly. Innate, or formed from relief.

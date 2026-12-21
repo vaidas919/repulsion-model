@@ -36,6 +36,10 @@ Act unit_decide(const Unit *u, const Chem *c, int mobile) {
     return U_PULL;
 }
 
+int unit_pull(const Unit *u, const Chem *c) {
+    return u->alive && u->p <= c->base * NEAR_NULL && u->inflow <= EPS;
+}
+
 void unit_spend(Unit *u, double amount) {
     if (u->alive) u->p += amount;
 }

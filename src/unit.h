@@ -46,6 +46,13 @@ void   unit_feel(Unit *u, const Chem *c, double contact, double inflow, double d
 /* The deliberation. `mobile` says whether leaving is possible. */
 Act    unit_decide(const Unit *u, const Chem *c, int mobile);
 
+/* Pull, asked separately from null's deliberation. Null is never null: a
+   living unit is always in flux and may still be taking relief. Pull may act
+   alongside while null's tension is low (near null) and nothing flows in from
+   touching units. Null's tension stays the driving force: this never changes
+   what unit_decide says. */
+int    unit_pull(const Unit *u, const Chem *c);
+
 /* Spend pressure on an action, such as growing. Raises pressure directly. */
 void   unit_spend(Unit *u, double amount);
 
